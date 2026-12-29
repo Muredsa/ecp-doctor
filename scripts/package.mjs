@@ -67,6 +67,22 @@ const extracted = unzipSync(zip);
 for (const [name, bytes] of Object.entries(files))
   assert.equal(hash(extracted[name]), hash(bytes));
 writeFileSync("release/" + output, zip);
+// Store signing supplies its own identity. Preserve the existing key only for
+// users of the unpacked ZIP, whose ID is already registered by the installer.
+const storeManifest = { ...manifest };
+delete storeManifest.key;
+writeFileSync(
+  "release/ecp-doctor-chrome-web-store-" + manifest.version + ".zip",
+  zipSync(
+    {
+      ...files,
+      "manifest.json": Buffer.from(
+        JSON.stringify(storeManifest, null, 2) + "\n",
+      ),
+    },
+    { level: 9 },
+  ),
+);
 writeFileSync(
   "release/SHA256SUMS.txt",
   [output, setup]

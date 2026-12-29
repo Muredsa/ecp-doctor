@@ -1,6 +1,6 @@
 {
   "name": "ecp-doctor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "store": "node scripts/store-assets.mjs",
     "check": "tsc --noEmit",
     "build": "npm run check && node scripts/icons.mjs && vite build --base ./ --target chrome120 && node scripts/package.mjs",
-    "package": "node scripts/package.mjs",
+    "package": "node scripts/package.mjs && node tests/store-package.mjs",
     "e2e": "node tests/browser.mjs"
   },
   "devDependencies": {

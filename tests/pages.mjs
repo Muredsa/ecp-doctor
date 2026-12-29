@@ -24,7 +24,7 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const release =
-  "https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.2/";
+  "https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.3/";
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
@@ -108,7 +108,7 @@ try {
     ? await page.request.get(release + "SHA256SUMS.txt")
     : null;
   if (live) assert.equal(checksums.status(), 200);
-  for (const file of ["ecp-doctor-1.0.2.zip", "EcpDoctorSetup.msi"]) {
+  for (const file of ["ecp-doctor-1.0.3.zip", "EcpDoctorSetup.msi"]) {
     const links = page.locator('a[href$="/' + file + '"]');
     assert((await links.count()) > 0, file);
     for (const link of await links.all())

@@ -6,13 +6,14 @@ $exe = Join-Path $root 'native/target/release/ecp-doctor.exe'
 if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Build the Rust release host first' }
 $extension = Get-Content -Encoding UTF8 -Raw "$root/public/manifest.json" | ConvertFrom-Json
 $id = (Get-Content -Raw "$root/extension-id.txt").Trim()
+$storeId = (Get-Content -Raw "$root/store-extension-id.txt").Trim()
 $version = $extension.version
 if ($version -notmatch '^\d+\.\d+\.\d+$' -or
     (Get-Content -Raw "$root/native/Cargo.toml") -notmatch "(?m)^version\s*=\s*`"$([regex]::Escape($version))`"\s*$") {
     throw 'Extension and native host must use the same three-part version'
 }
 & "$PSScriptRoot/test-manifest.ps1"
-$manifest = & "$PSScriptRoot/manifest.ps1" $id $extension.key
+$manifest = & "$PSScriptRoot/manifest.ps1" $id $extension.key $storeId
 
 $cache = (New-Item -ItemType Directory -Force -Path "$PSScriptRoot/.tools").FullName
 $archive = Join-Path $cache 'wix314-binaries.zip'

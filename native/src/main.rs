@@ -33,10 +33,22 @@ struct Response {
 }
 
 fn allowed_caller() -> bool {
-    let id = include_str!("../../extension-id.txt").trim();
-    let origin = format!("chrome-extension://{id}/");
+    let ids = [
+        include_str!("../../extension-id.txt").trim(),
+        include_str!("../../store-extension-id.txt").trim(),
+    ];
     let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() != Some(origin.as_ref()) {
+    let Some(origin) = args.next() else {
+        return false;
+    };
+    let Some(id) = origin
+        .to_str()
+        .and_then(|s| s.strip_prefix("chrome-extension://"))
+        .and_then(|s| s.strip_suffix('/'))
+    else {
+        return false;
+    };
+    if id.len() != 32 || !id.bytes().all(|b| (b'a'..=b'p').contains(&b)) || !ids.contains(&id) {
         return false;
     }
     if let Some(arg) = args.next() {

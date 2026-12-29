@@ -12,6 +12,7 @@ fn origin() -> String {
 }
 
 const REQUEST: &[u8] = br#"{"v":1,"op":"diagnose"}"#;
+const STORE_ORIGIN: &str = "chrome-extension://ekidijlodbhbgbihaahkgnchnmodhifa/";
 
 fn frame(body: &[u8]) -> Vec<u8> {
     let mut bytes = (body.len() as u32).to_le_bytes().to_vec();
@@ -46,8 +47,14 @@ fn exchange(args: &[&str], bytes: &[u8], keep_open: bool) -> std::process::Outpu
 }
 
 #[test]
-fn aggregate_response_only_for_own_origin_and_known_command() {
-    let result = exchange(&[&origin(), "--parent-window=0"], &frame(REQUEST), true);
+fn aggregate_response_for_both_release_origins() {
+    for caller in [origin().as_str(), STORE_ORIGIN] {
+        assert_diagnosis(caller);
+    }
+}
+
+fn assert_diagnosis(caller: &str) {
+    let result = exchange(&[caller, "--parent-window=0"], &frame(REQUEST), true);
     assert!(result.status.success());
     assert!(result.stderr.is_empty());
     let bytes = &result.stdout;
@@ -114,6 +121,11 @@ fn rejects_other_origins_and_unexpected_arguments() {
     for args in [
         vec![],
         vec!["https://example.com/"],
+        vec!["chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/"],
+        vec![STORE_ORIGIN.trim_end_matches('/')],
+        vec![&format!("{STORE_ORIGIN}bad")],
+        vec![&STORE_ORIGIN.to_ascii_uppercase()],
+        vec![STORE_ORIGIN, &origin()],
         vec![&format!("{}bad", origin())],
         vec![&origin(), "--parent-window=-1"],
         vec![&origin(), "--parent-window=0", "extra"],

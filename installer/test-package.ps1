@@ -37,9 +37,11 @@ if ((Get-FileHash "$out/File/HostExe").Hash -ne (Get-FileHash $binary).Hash) {
     throw 'Packaged host differs from the Rust release binary'
 }
 $id = (Get-Content -Raw "$PSScriptRoot/../extension-id.txt").Trim()
+$storeId = (Get-Content -Raw "$PSScriptRoot/../store-extension-id.txt").Trim()
 $hostJson = Get-Content -Raw -Encoding UTF8 "$out/File/HostManifest" | ConvertFrom-Json
-if ($hostJson.allowed_origins -isnot [array] -or $hostJson.allowed_origins.Count -ne 1 -or
+if ($hostJson.allowed_origins -isnot [array] -or $hostJson.allowed_origins.Count -ne 2 -or
     $hostJson.allowed_origins[0] -cne "chrome-extension://$id/" -or
+    $hostJson.allowed_origins[1] -cne "chrome-extension://$storeId/" -or
     $hostJson.name -cne 'ru.ecp_doctor.host' -or $hostJson.path -cne 'ecp-doctor.exe' -or $hostJson.type -cne 'stdio') {
     throw 'Wrong Native Messaging manifest in MSI'
 }

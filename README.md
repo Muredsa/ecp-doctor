@@ -4,21 +4,21 @@
 
 **[Скачать ЭЦП Доктор и открыть пошаговую инструкцию](https://muredsa.github.io/ecp-doctor/)**
 
-## Скачать версию 1.0.2
+## Скачать версию 1.0.3
 
 | Файл | Для чего нужен |
 | --- | --- |
-| **[Скачать расширение ZIP](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.2/ecp-doctor-1.0.2.zip)** | Основная программа для браузера |
-| [Скачать модуль Windows 10/11 x64](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.2/EcpDoctorSetup.msi) | Дополнительно проверяет сертификаты, сведения о КриптоПро и считыватели |
-| [Контрольные суммы SHA-256](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.2/SHA256SUMS.txt) | Для проверки скачанных файлов |
+| **[Скачать расширение ZIP](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.3/ecp-doctor-1.0.3.zip)** | Основная программа для браузера |
+| [Скачать модуль Windows 10/11 x64](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.3/EcpDoctorSetup.msi) | Дополнительно проверяет сертификаты, сведения о КриптоПро и считыватели |
+| [Контрольные суммы SHA-256](https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.3/SHA256SUMS.txt) | Для проверки скачанных файлов |
 
 [Последний релиз](https://github.com/Muredsa/ecp-doctor/releases/latest) · [Все версии](https://github.com/Muredsa/ecp-doctor/releases)
 
-Для установки выбирайте **ecp-doctor-1.0.2.zip**. Архивы GitHub с надписью «Source code» содержат исходный код и требуют сборки.
+Для установки выбирайте **ecp-doctor-1.0.3.zip**. Архивы GitHub с надписью «Source code» содержат исходный код и требуют сборки.
 
 ## Как установить
 
-**Обновление с 1.0.0 или 1.0.1.** Распакуйте ZIP и скопируйте содержимое в прежнюю папку расширения с заменой файлов. На странице управления расширениями нажмите значок перезагрузки у «ЭЦП Доктора». Модуль Windows не изменился.
+**Обновление с предыдущей версии ZIP.** Распакуйте ZIP и скопируйте содержимое в прежнюю папку расширения с заменой файлов. На странице управления расширениями нажмите значок перезагрузки у «ЭЦП Доктора». Для распакованной версии по-прежнему подходит старый модуль Windows. Для версии из Chrome Web Store нужен модуль 1.0.3 или новее.
 
 1. Распакуйте ZIP в постоянную папку. В ней должен находиться файл `manifest.json`.
 2. Откройте управление расширениями через меню браузера. В Chrome и Chromium-Gost можно ввести `chrome://extensions`, в Edge — `edge://extensions`.
