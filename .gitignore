@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+native/target/
+.test-output/
+*.log
+installer/.tools/
+*.pem
+
+.superpowers/
+.impeccable/
+docs/spec.md
+docs/superpowers/
+.env
+.env.*

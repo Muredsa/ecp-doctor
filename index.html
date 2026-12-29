@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ЭЦП Доктор</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!-- THESIS: A diagnosis to read at a glance, with a signed slip's single reading order.
+OWN-WORLD: White paper, graphite, blue ink, Golos and a guilloche status seal.
+STORY: Identify the site and operation, read the reason, unfold the remedy.
+FIRST VIEWPORT: 400px, brand and time above the site line. Left-aligned diagnosis opposite the seal, then instructions, results and utilities.
+FORM: Service ticket, 5, f7d2402d.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+    <header>
+      <img src="/icon48.png" width="28" height="28" alt="" />
+      <h1>ЭЦП Доктор</h1>
+      <div class="stamp" title="Время локальной проверки">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" /></svg
+        ><time id="time" aria-label="Время проверки"></time>
+      </div>
+    </header>
+    <main>
+      <div class="site">
+        <strong id="site">Открытая вкладка</strong>
+        <label class="picker"
+          ><select aria-label="Операция" id="op"></select
+        ></label>
+      </div>
+      <section id="result" role="status" aria-live="polite">
+        <h2>Идёт проверка…</h2>
+      </section>
+      <details id="checks" hidden>
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m3 6 1.5 1.5L7 4.5M11 6h10M3 12l1.5 1.5L7 10.5M11 12h10M3 18l1.5 1.5L7 16.5M11 18h10"
+            />
+          </svg>
+          <span>Результаты проверок</span><span id="counter"></span>
+        </summary>
+        <div id="list"></div>
+      </details>
+      <div id="actions"></div>
+      <div id="module"></div>
+      <div id="notice" role="status" hidden></div>
+    </main>
+    <footer>
+      <button id="repeat" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 10A8.5 8.5 0 1 1 5 17M3.5 4v6h6" /></svg
+        >Проверить повторно
+      </button>
+      <button id="copy" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M16 4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2" /></svg
+        ><span>Скопировать отчёт</span>
+      </button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ЭЦП Доктор — модуль диагностики" Manufacturer="ЭЦП Доктор"
+           Version="$(var.Version)" Language="1049" Codepage="1251"
+           UpgradeCode="355451A6-3321-4954-AC0B-052082BAB836">
+    <Package InstallerVersion="500" Compressed="yes" SummaryCodepage="1251"
+             InstallScope="perUser" InstallPrivileges="limited" />
+    <Condition Message="Модуль устанавливается только для текущего пользователя.">Installed OR NOT ALLUSERS</Condition>
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="Уже установлена более новая версия модуля." />
+    <MediaTemplate EmbedCab="yes" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="HostFolder" Name="EcpDoctor">
+          <Component Id="Host" Guid="B1E506CC-BE55-460F-8587-6D6036DF1440">
+            <File Id="HostExe" Source="$(var.Executable)" />
+            <File Id="HostManifest" Source="$(var.Manifest)" />
+            <RegistryValue Root="HKCU" Key="Software\Google\Chrome\NativeMessagingHosts\ru.ecp_doctor.host"
+                           Type="string" Value="[#HostManifest]" KeyPath="yes" />
+            <RegistryValue Root="HKCU" Key="Software\Chromium\NativeMessagingHosts\ru.ecp_doctor.host"
+                           Type="string" Value="[#HostManifest]" />
+            <RegistryValue Root="HKCU" Key="Software\Microsoft\Edge\NativeMessagingHosts\ru.ecp_doctor.host"
+                           Type="string" Value="[#HostManifest]" />
+            <RemoveFolder Id="RemoveHostFolder" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Diagnostics" Title="Диагностика" Level="1">
+      <ComponentRef Id="Host" />
+    </Feature>
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.Terms)" />
+    <UIRef Id="WixUI_Minimal" />
+  </Product>
+</Wix>

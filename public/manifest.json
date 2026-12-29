@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "ЭЦП Доктор",
+  "version": "1.0.0",
+  "description": "Проверяет работу электронной подписи на открытом сайте, объясняет ошибки и подсказывает, как их исправить. Всё локально.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnDZueU4P6bE0qN4TYDHvr9LR6aUfO0P1v9isjhh8oHo9wf8eb9MTqpNhvDDIMgfNNFqMCg3F2fZrrbtS6hAyW8nVtgG1QABpbdp3P6zjc9O/r22VsquVCrGpWyMmeH8cN5/yQOYVZwP3Se+WgEg8epT2cYUYhbkUNnuo5WGxgfGk9TIhqHK0/uzD37BDrs+UAbn+Samm2Tg5P/lxY10hZBi8ZcYtJw0H6loUjlguRd76AQZm1uYOWxwn6B2p07nKjVag429sF6akcdCaPT87uyQ1EmYUg+Hk2dwH5mnI4sCzUbx+lEXzdqcs4UYH9Y/ZFmSkZ5OVbMfyypc7NPubIQIDAQAB",
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "ЭЦП Доктор"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": ["activeTab", "scripting"],
+  "optional_permissions": ["management", "nativeMessaging"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}
