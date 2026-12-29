@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ЭЦП Доктор — проверка электронной подписи в браузере</title>
+    <meta
+      name="description"
+      content="Скачайте бесплатное расширение «ЭЦП Доктор» и дополнительный модуль для Windows. Пошаговая установка и проверка ошибок при подписании документов."
+    />
+    <link rel="icon" href="site/mark.svg" />
+    <link rel="canonical" href="https://muredsa.github.io/ecp-doctor/" />
+    <link rel="stylesheet" href="site/page.css" />
+    <script defer src="site/page.js"></script>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="down" viewBox="0 0 24 24">
+        <path
+          d="M12 3v12m-5-5 5 5 5-5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+        />
+      </symbol>
+      <symbol id="out" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top"
+          ><img width="37" height="37" src="site/mark.svg" alt="" />ЭЦП
+          Доктор</a
+        >
+        <nav aria-label="Разделы">
+          <a href="#install">Установка</a>
+          <a href="#windows">Модуль Windows</a>
+          <a href="#help">Вопросы</a>
+          <a class="external" href="https://github.com/Muredsa/ecp-doctor"
+            >GitHub <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div class="wrap spread">
+          <div class="pitch">
+            <h1 id="title">
+              Не работает<br />электронная<br /><span
+                >подпись?<svg viewBox="0 0 330 24" aria-hidden="true">
+                  <path d="M3 19Q102 -4 325 7Q213 7 146 18" /></svg
+              ></span>
+            </h1>
+            <p>
+              Бесплатное расширение проверит браузер и подскажет, как исправить
+              ошибку на сайте.
+            </p>
+            <div class="downloads">
+              <div>
+                <a
+                  class="button primary"
+                  href="https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.0/ecp-doctor-1.0.0.zip"
+                  ><svg aria-hidden="true"><use href="#down" /></svg>Скачать
+                  расширение</a
+                >
+                <small>ZIP · 88 КБ · версия 1.0.0</small>
+              </div>
+              <div>
+                <a
+                  class="button"
+                  href="https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.0/EcpDoctorSetup.msi"
+                  ><svg aria-hidden="true"><use href="#down" /></svg>Скачать
+                  модуль</a
+                >
+                <small>Windows x64 · необязательно</small>
+              </div>
+            </div>
+            <a class="how" href="#install"
+              >Как установить на компьютере
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v17m-6-6 6 6 6-6" /></svg
+            ></a>
+          </div>
+          <figure>
+            <svg
+              class="seal"
+              aria-hidden="true"
+              viewBox="-500 -500 1000 1000"
+            ></svg>
+            <img
+              width="404"
+              height="549"
+              src="images/popup.png"
+              alt="Пример проверки на Госуслугах. Сайт не нашёл сертификаты. Кнопка «Как исправить» открывает инструкцию."
+            />
+          </figure>
+        </div>
+      </section>
+      <section class="wrap guide" id="install" aria-labelledby="guide">
+        <h2 id="guide">Как установить расширение</h2>
+        <ol class="steps">
+          <li>
+            <h3>Распакуйте архив</h3>
+            <div>
+              <p>
+                <a
+                  href="https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.0/ecp-doctor-1.0.0.zip"
+                  >Скачайте расширение</a
+                >
+                на компьютер. В папке «Загрузки» нажмите правой кнопкой на <b
+                  >ecp-doctor-1.0.0.zip</b
+                >
+                и выберите «Извлечь всё…».
+              </p>
+              <p>
+                Сохраните папку, например, в «Документах». Браузер будет
+                запускать расширение из неё, поэтому оставьте её на месте.
+              </p>
+            </div>
+          </li>
+          <li>
+            <h3>Добавьте в браузер</h3>
+            <div>
+              <div id="picker" hidden>
+                <fieldset>
+                  <legend>Выберите браузер</legend>
+                  <label
+                    ><input
+                      type="radio"
+                      name="browser"
+                      value="chrome"
+                      checked
+                    />Chrome</label
+                  >
+                  <label
+                    ><input
+                      type="radio"
+                      name="browser"
+                      value="edge"
+                    />Edge</label
+                  >
+                  <label
+                    ><input
+                      type="radio"
+                      name="browser"
+                      value="gost"
+                    />Chromium-Gost</label
+                  >
+                  <label
+                    ><input
+                      type="radio"
+                      name="browser"
+                      value="yandex"
+                    />Яндекс</label
+                  >
+                </fieldset>
+                <p>
+                  Скопируйте адрес, вставьте его в адресную строку новой вкладки
+                  и нажмите Enter.
+                </p>
+                <div class="location">
+                  <input
+                    id="address"
+                    readonly
+                    aria-label="Адрес страницы расширений"
+                    value="chrome://extensions"
+                  />
+                  <button
+                    type="button"
+                    id="copy"
+                    aria-label="Скопировать адрес"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <rect x="8" y="8" width="12" height="13" rx="2" />
+                      <path
+                        d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"
+                      />
+                    </svg>
+                    <span>Скопировать</span>
+                  </button>
+                </div>
+                <div id="notice" role="status"></div>
+                <p id="yandex" hidden>
+                  Установка в Яндекс Браузере пока не проверена. Если загрузка
+                  из папки недоступна, попробуйте Edge или Chromium-Gost.
+                </p>
+              </div>
+              <p id="fallback">
+                В меню браузера выберите «Расширения», затем «Управление
+                расширениями».
+              </p>
+              <p>
+                Включите <b>«Режим разработчика»</b>. Нажмите
+                <b>«Загрузить распакованное расширение»</b> и выберите папку,
+                внутри которой лежит файл <b>manifest.json</b>.
+              </p>
+            </div>
+          </li>
+          <li>
+            <h3>Запустите проверку</h3>
+            <div>
+              <p>
+                Откройте сайт, где не получается подписать документ. Когда
+                появится ошибка, нажмите значок пазла в браузере и выберите
+                <b>«ЭЦП Доктор»</b>.
+              </p>
+              <p>
+                Выберите нужную операцию, раскройте
+                <b>«Как исправить»</b> и выполните подсказки. Затем нажмите
+                «Проверить повторно».
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="module" id="windows" aria-labelledby="module-title">
+        <div class="wrap columns">
+          <div>
+            <h2 id="module-title">Модуль для Windows</h2>
+            <p>
+              Необязательное дополнение для проверки сертификатов, КриптоПро
+              и считывателей.
+            </p>
+            <a
+              class="button"
+              href="https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.0/EcpDoctorSetup.msi"
+              ><svg aria-hidden="true"><use href="#down" /></svg>Скачать
+              модуль</a
+            >
+            <small>Windows 10 и 11 x64 · MSI · 376 КБ</small>
+          </div>
+          <div>
+            <h3>Как подключить модуль</h3>
+            <ol>
+              <li>
+                Сначала <a href="#install">установите расширение</a>. Затем
+                скачайте <b>EcpDoctorSetup.msi</b> на тот же компьютер.
+              </li>
+              <li>
+                Откройте файл двойным щелчком и следуйте подсказкам установщика.
+                Права администратора не нужны.
+              </li>
+              <li>
+                Снова откройте «ЭЦП Доктор» на нужном сайте. Нажмите
+                <b>«Разрешить доступ»</b>, затем «Проверить повторно».
+              </li>
+            </ol>
+            <p class="note">
+              Установщик без цифровой подписи. До запуска сверьте
+              <a
+                href="https://github.com/Muredsa/ecp-doctor/releases/download/v1.0.0/SHA256SUMS.txt"
+                >контрольную сумму</a
+              >. Если Windows блокирует установку, обратитесь к администратору.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap columns questions" id="help" aria-labelledby="faq">
+        <h2 id="faq">Частые вопросы</h2>
+        <div>
+          <details>
+            <summary>Можно ли обойтись без модуля?</summary>
+            <p>
+              Да. Расширение проверяет настройки браузера и сообщения об ошибках
+              на сайте. Если нужно посмотреть, какие сертификаты и считыватели
+              видит Windows, подключите <a href="#windows">модуль</a>.
+            </p>
+          </details>
+          <details>
+            <summary>Где работает ЭЦП Доктор?</summary>
+            <p>
+              Есть подсказки для Госуслуг, ФНС, Честного ЗНАКа, ЕИС Закупки,
+              СФР, Росреестра, Росаккредитации, Диадока, СБИС и 1С:Фреш. На
+              остальных сайтах доступна общая проверка.
+            </p>
+            <p>
+              Устанавливайте расширение на компьютере. Мы проверили загрузку
+              и диагностику в Edge, Chromium и Chromium-Gost.
+              <a
+                href="https://github.com/Muredsa/ecp-doctor/blob/main/docs/verification.md"
+                >Результаты по браузерам</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>Что происходит с моими данными?</summary>
+            <p>
+              Проверка проходит на вашем компьютере. ЭЦП Доктор не отправляет
+              результаты на сервер, не запрашивает ПИН-код и не подписывает
+              документы. Отчёт можно скопировать и самостоятельно отправить
+              специалисту.
+            </p>
+          </details>
+          <details>
+            <summary>Почему браузер не принимает папку?</summary>
+            <p>
+              Убедитесь, что архив распакован. Откройте папку и найдите
+              <b>manifest.json</b>. Если он лежит во вложенной папке, укажите
+              именно её. Если режим разработчика запрещён в организации,
+              обратитесь к администратору.
+            </p>
+          </details>
+          <details>
+            <summary>Что делать, если модуль не найден?</summary>
+            <p>
+              Полностью закройте браузер и откройте его снова. Проверьте, что
+              модуль установлен под вашей учётной записью Windows. Нажмите
+              «Разрешить доступ» в расширении.
+              <a
+                href="https://github.com/Muredsa/ecp-doctor/blob/main/docs/installer.md"
+                >Подробнее об установке и удалении</a
+              >
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href="#top"
+          ><img src="site/mark.svg" width="30" height="30" alt="" />ЭЦП
+          Доктор</a
+        >
+        <a href="https://github.com/Muredsa/ecp-doctor/releases/latest"
+          >Версия 1.0.0</a
+        >
+        <a
+          href="https://github.com/Muredsa/ecp-doctor/blob/main/docs/privacy.md"
+          >Конфиденциальность</a
+        >
+        <a href="https://github.com/Muredsa/ecp-doctor/issues"
+          >Сообщить о проблеме</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
