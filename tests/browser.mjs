@@ -47,9 +47,11 @@ async function verify(fixture) {
     {
       executablePath,
       headless: true,
+      viewport: null,
       acceptDownloads: true,
       chromiumSandbox: true,
       args: [
+        "--window-size=1280,900",
         "--disable-extensions-except=" + ext,
         "--load-extension=" + ext,
         "--disable-background-networking",
@@ -99,6 +101,30 @@ async function verify(fixture) {
       await p.locator("body").screenshot({ path: join(out, file + ".png") });
     }
     if (!fixture) {
+      // Tab screenshots alone bypass Chromium's intrinsic toolbar popup sizing.
+      const blank = await ctx.newPage();
+      await blank.bringToFront();
+      await p.evaluate(() => chrome.action.openPopup());
+      await p.waitForFunction(() => {
+        const [popup] = chrome.extension.getViews({ type: "popup" });
+        return popup?.document.querySelector("#copy:enabled") != null;
+      });
+      const popup = await p.evaluate(async () => {
+        const [view] = chrome.extension.getViews({ type: "popup" });
+        const doc = view.document;
+        await doc.fonts.ready;
+        return {
+          width: view.innerWidth,
+          content: doc.body.scrollWidth,
+          titleHeight: doc.querySelector("h1").offsetHeight,
+        };
+      });
+      console.log("Toolbar popup", popup);
+      assert.equal(popup.content, 404, "Popup must request its design width");
+      assert.ok(popup.content <= popup.width);
+      assert.ok(popup.titleHeight <= 28, "Brand must fit on one line");
+      await blank.close();
+      await p.bringToFront();
       await screenshot("popup");
       assert.ok(await p.locator("header time[datetime]").count());
       assert.equal(
