@@ -1,5 +1,6 @@
 const ns = "http://www.w3.org/2000/svg";
 const marks = {
+  search: "M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0",
   ok: "M5 12l4.5 4.5L19 7",
   bad: "M12 5v9m0 4.5v.15",
   warn: "M12 5v9m0 4.5v.15",

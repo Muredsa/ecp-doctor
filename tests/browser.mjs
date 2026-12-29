@@ -79,7 +79,17 @@ async function verify(fixture) {
         throw e;
       }
     };
-    await ready();
+    const start = p.getByRole("button", { name: "Начать проверку" });
+    const idle = async () => {
+      assert.ok(
+        await start.isVisible(),
+        "Opening or choosing an operation must wait for Start",
+      );
+      assert.ok(await p.locator("#copy").isHidden());
+      assert.ok(await p.locator("#checks").isHidden());
+      assert.ok(await p.locator("progress").isHidden());
+    };
+    await idle();
     console.log(
       "runtime",
       await p.evaluate(() => [
@@ -107,7 +117,7 @@ async function verify(fixture) {
       await p.evaluate(() => chrome.action.openPopup());
       await p.waitForFunction(() => {
         const [popup] = chrome.extension.getViews({ type: "popup" });
-        return popup?.document.querySelector("#copy:enabled") != null;
+        return popup?.document.querySelector("#start:enabled") != null;
       });
       const popup = await p.evaluate(async () => {
         const [view] = chrome.extension.getViews({ type: "popup" });
@@ -123,8 +133,57 @@ async function verify(fixture) {
       assert.equal(popup.content, 404, "Popup must request its design width");
       assert.ok(popup.content <= popup.width);
       assert.ok(popup.titleHeight <= 28, "Brand must fit on one line");
+      await p.evaluate(() => {
+        const [view] = chrome.extension.getViews({ type: "popup" });
+        view.document.querySelector("#start").click();
+      });
+      await p.waitForFunction(() => {
+        const [view] = chrome.extension.getViews({ type: "popup" });
+        return (
+          view?.document.querySelector("#copy:enabled") &&
+          view.document.body.offsetWidth === 404
+        );
+      });
       await blank.close();
       await p.bringToFront();
+      await screenshot("start");
+      await p.setViewportSize({ width: 340, height: 600 });
+      await screenshot("start-narrow");
+      await p.setViewportSize({ width: 404, height: 600 });
+      // Hold the optional channel open while the browser check finishes.
+      await p.evaluate(() => {
+        const original = chrome.permissions.contains;
+        window.nativeCalls = 0;
+        chrome.permissions.contains = (arg) => {
+          if (!arg.permissions.includes("nativeMessaging"))
+            return original(arg);
+          window.nativeCalls++;
+          return new Promise((resolve) => {
+            window.finishNative = () => {
+              chrome.permissions.contains = original;
+              resolve(false);
+            };
+          });
+        };
+      });
+      await p.locator("#op").selectOption("login");
+      await idle();
+      await p.locator("#op").selectOption("sign");
+      await idle();
+      assert.equal(await p.evaluate(() => window.nativeCalls), 0);
+      await start.click();
+      await p.waitForFunction(
+        () => document.querySelector("progress")?.value === 2,
+      );
+      assert.ok(await p.locator("#op").isDisabled());
+      assert.ok(await p.locator("#copy").isHidden());
+      assert.match(await p.locator("#stage").innerText(), /модул/i);
+      await screenshot("progress");
+      await p.evaluate(() => document.getElementById("start").click());
+      assert.equal(await p.evaluate(() => window.nativeCalls), 1);
+      await p.evaluate(() => window.finishNative());
+      await ready();
+      assert.ok(await p.locator("progress").isHidden());
       await screenshot("popup");
       assert.ok(await p.locator("header time[datetime]").count());
       assert.equal(
@@ -153,6 +212,8 @@ async function verify(fixture) {
       await ready();
       assert.equal(await p.locator("#checks").getAttribute("open"), null);
       await p.locator("#op").selectOption("select");
+      await idle();
+      await start.click();
       await ready();
       await p.locator("#copy").click();
       await p.getByText("Скопировано", { exact: true }).waitFor();
@@ -187,8 +248,28 @@ async function verify(fixture) {
       const d = await download;
       assert.equal(d.suggestedFilename(), "EcpDoctorSetup.msi");
       assert.equal(hash(await d.path()), hash("release/EcpDoctorSetup.msi"));
+      await p.evaluate(() => {
+        const query = chrome.tabs.query;
+        chrome.tabs.query = async () => {
+          chrome.tabs.query = query;
+          throw new Error("Test tab unavailable");
+        };
+      });
+      await p.locator("#repeat").click();
+      await p.locator("#result.warn").waitFor();
+      assert.ok(await p.locator("#copy").isDisabled());
+      assert.ok(await p.locator("progress").isHidden());
+      await p.locator("#repeat").click();
+      await ready();
       console.log("Release UI, clipboard, retry, operation and MSI OK");
     } else {
+      // The missing-host scenario must not depend on the machine running CI
+      // or capture details from an installed module in fixture screenshots.
+      await p.evaluate(() => {
+        chrome.runtime.sendNativeMessage = async () => {
+          throw new Error("Specified native messaging host not found");
+        };
+      });
       const site = await ctx.newPage();
       let html =
         '<div role="alert">Не найдены сертификаты. СекретныйТекст</div><input value="СекретныйТекст">';
@@ -197,7 +278,7 @@ async function verify(fixture) {
       );
       await site.goto("https://www.gosuslugi.ru/?id=СекретныйТекст");
       await site.bringToFront();
-      await p.evaluate(() => document.getElementById("repeat").click());
+      await p.evaluate(() => document.getElementById("start").click());
       await ready();
       await p.bringToFront();
       await screenshot("site");
@@ -238,6 +319,7 @@ async function verify(fixture) {
         const s = document.querySelector("#op");
         s.value = "send";
         s.dispatchEvent(new Event("change"));
+        document.getElementById("start").click();
       });
       await ready();
       await p.bringToFront();

@@ -278,19 +278,65 @@ h2 {
 .fix {
   margin-top: 16px;
 }
+#intro,
+#running {
+  padding: 18px 0 20px;
+}
+#intro p,
+#running p {
+  text-wrap: pretty;
+}
+#start,
+.meter {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 44px;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--blue);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+progress {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 7px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: #e4ebfd;
+}
+progress::-webkit-progress-value {
+  background: var(--blue);
+  border-radius: 4px;
+}
+#start {
+  justify-content: center;
+  font-size: 15px;
+}
+#start,
 .fix summary {
   background: var(--blue);
   color: white;
   padding: 10px 15px;
   border-radius: 10px;
-  width: fit-content;
   font-weight: 550;
   gap: 12px;
   min-height: 40px;
 }
+.fix summary {
+  width: fit-content;
+}
+#start:hover,
 .fix summary:hover {
   background: #113fae;
 }
+#start:active,
 .fix summary:active {
   background: #0b338d;
 }

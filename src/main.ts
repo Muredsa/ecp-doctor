@@ -17,8 +17,13 @@ const result = byId("result"),
   moduleBox = byId("module"),
   checks = byId("checks") as HTMLDetailsElement;
 const op = byId("op") as HTMLSelectElement,
+  start = byId("start") as HTMLButtonElement,
   copy = byId("copy") as HTMLButtonElement,
   repeat = byId("repeat") as HTMLButtonElement;
+const intro = byId("intro"),
+  running = byId("running"),
+  footer = document.querySelector("footer")!,
+  meter = document.querySelector("progress")!;
 let input: Input | undefined;
 let copying = 0;
 function el<T extends keyof HTMLElementTagNameMap>(
@@ -61,7 +66,7 @@ function grant(name: "management" | "nativeMessaging", text: string) {
   button.onclick = async () => {
     try {
       if (await chrome.permissions.request({ permissions: [name] })) {
-        await run();
+        if (button.isConnected) await run();
         return;
       }
     } catch {
@@ -91,7 +96,7 @@ function render(i: Input) {
       el(
         "p",
         !i.browser.page
-          ? "Откройте нужный сайт и нажмите на значок расширения."
+          ? "Откройте сайт с ошибкой и запустите проверку на нём."
           : limited
             ? "Пока ошибок нет. Часть проверок недоступна. Подробности в результатах ниже."
             : "Если ошибка повторится, передайте отчёт в поддержку площадки.",
@@ -157,7 +162,7 @@ function render(i: Input) {
       "Скачать установщик Windows x64 из GitHub Releases. Запустите его самостоятельно.";
     install.onclick = () =>
       notify(
-        "Запустите скачанный MSI. После установки откройте расширение и разрешите подключение к модулю.",
+        "Запустите скачанный MSI. После установки начните проверку и разрешите доступ к модулю.",
       );
     box.append(
       el(
@@ -177,12 +182,13 @@ function render(i: Input) {
     moduleBox.append(box);
   }
 }
-async function run() {
-  if (op.disabled) return;
+function clearResult() {
   input = undefined;
   clearTimeout(copying);
   copy.querySelector("span")!.textContent = "Скопировать отчёт";
-  repeat.disabled = copy.disabled = op.disabled = true;
+  repeat.disabled = copy.disabled = true;
+  footer.hidden = result.hidden = true;
+  result.replaceChildren();
   notify();
   checks.hidden = true;
   checks.open = false;
@@ -190,33 +196,86 @@ async function run() {
   moduleBox.replaceChildren();
   byId("time").textContent = "";
   byId("time").removeAttribute("datetime");
-  result.className = "loading";
-  result.replaceChildren(seal("loading"), el("h2", "Идёт проверка…"));
+}
+
+function showSite(tab: chrome.tabs.Tab | undefined) {
+  const profile = resolveProfile(tab?.url ?? "");
+  byId("site").replaceChildren(
+    profile.id === "general"
+      ? document.createTextNode(profile.name)
+      : link(profile.source, profile.name),
+  );
+  return profile;
+}
+
+async function activeTab() {
+  const tabs = await limit(
+    chrome.tabs.query({ active: true, currentWindow: true }),
+    1500,
+    null,
+  );
+  if (!tabs?.[0]) throw new Error("No active tab");
+  return tabs[0];
+}
+
+function advance(message: string) {
+  meter.value++;
+  byId("stage").textContent = message;
+  byId("count").textContent = meter.value + " из " + meter.max;
+}
+
+async function run() {
+  if (op.disabled) return;
+  clearResult();
+  start.disabled = op.disabled = true;
+  intro.hidden = true;
+  meter.removeAttribute("value");
+  byId("count").textContent = "";
+  byId("stage").textContent = "Определяем сайт…";
+  running.hidden = false;
+  const began = performance.now();
   try {
-    const [tab] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true,
-    });
-    const profile = resolveProfile(tab?.url ?? "");
-    byId("site").replaceChildren(
-      profile.id === "general"
-        ? document.createTextNode(profile.name)
-        : link(profile.source, profile.name),
-    );
+    const tab = await activeTab();
+    const profile = showSite(tab);
     const operation = op.value as Op;
     const { keys, needsHost } = components(profile, operation);
+    // Count settled work, including skipped/unavailable checks. Both sources
+    // run concurrently, so the remaining step depends on which finishes first.
+    meter.max = needsHost ? 4 : 3;
+    meter.value = 0;
+    let browserPending = true,
+      hostPending = needsHost;
+    function update() {
+      advance(
+        browserPending
+          ? hostPending
+            ? "Проверяем браузер и доступ к модулю Windows…"
+            : "Проверяем браузер и страницу…"
+          : hostPending
+            ? "Ждём ответа модуля Windows…"
+            : "Сверяем вкладку и готовим отчёт…",
+      );
+    }
+    update();
     const [browser, host] = await Promise.all([
-      limit(inspect(tab, keys), 3500, null),
+      limit(inspect(tab, keys), 3500, null).finally(() => {
+        browserPending = false;
+        update();
+      }),
       needsHost
-        ? limit(nativeCheck(), 7500, "unavailable")
+        ? limit(nativeCheck(), 7500, "unavailable").finally(() => {
+            hostPending = false;
+            update();
+          })
         : ("denied" as const),
     ]);
     if (!browser) throw new Error();
-    const [current] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true,
-    });
-    if (current?.id !== tab?.id || current?.url !== tab?.url) throw new Error();
+    // Avoid a flash of the progress screen on very fast local runs.
+    const remaining = 350 - (performance.now() - began);
+    if (remaining > 0)
+      await new Promise((resolve) => setTimeout(resolve, remaining));
+    const current = await activeTab();
+    if (current.id !== tab.id || current.url !== tab.url) throw new Error();
     const data: Input = {
       time: new Date(),
       profile,
@@ -225,6 +284,7 @@ async function run() {
       host,
     };
     render(data);
+    advance("Проверка завершена");
     input = data;
     copy.disabled = false;
   } catch {
@@ -237,13 +297,22 @@ async function run() {
       ),
     );
   } finally {
+    running.hidden = true;
+    result.hidden = footer.hidden = false;
     repeat.disabled = op.disabled = false;
   }
 }
 for (const [key, text] of Object.entries(operations))
   op.add(new Option(text, key));
 op.value = "sign";
-op.onchange = repeat.onclick = run;
+intro.querySelector(".diagnosis")!.prepend(seal("search"));
+running.querySelector(".diagnosis")!.prepend(seal("loading"));
+op.onchange = () => {
+  if (op.disabled) return;
+  clearResult();
+  intro.hidden = start.disabled = false;
+};
+start.onclick = repeat.onclick = run;
 copy.onclick = async () => {
   if (!input) return;
   try {
@@ -264,4 +333,12 @@ copy.onclick = async () => {
     }
   }
 };
-void run();
+start.disabled = false;
+// The preview only reads the tab's site. Never inspect its content on open.
+void activeTab()
+  .then((tab) => {
+    if (!intro.hidden) showSite(tab);
+  })
+  .catch(() => {
+    /* The Start button can retry when the tab is available. */
+  });

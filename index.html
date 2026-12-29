@@ -31,9 +31,27 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           ><select aria-label="Операция" id="op"></select
         ></label>
       </div>
-      <section id="result" role="status" aria-live="polite">
-        <h2>Идёт проверка…</h2>
+      <section id="intro" class="unknown">
+        <div class="diagnosis">
+          <h2>Проверка ЭЦП</h2>
+          <p>
+            Выберите операцию. Проверим браузер и сообщения об ошибках
+            на открытом сайте.
+          </p>
+        </div>
+        <button id="start" disabled>Начать проверку</button>
       </section>
+      <section id="running" class="loading" hidden>
+        <div class="diagnosis" role="status" aria-atomic="true">
+          <h2>Идёт проверка</h2>
+          <p id="stage"></p>
+        </div>
+        <div class="meter">
+          <progress aria-label="Ход проверки"></progress>
+          <span id="count"></span>
+        </div>
+      </section>
+      <section id="result" role="status" aria-live="polite" hidden></section>
       <details id="checks" hidden>
         <summary>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -49,7 +67,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <div id="module"></div>
       <div id="notice" role="status" hidden></div>
     </main>
-    <footer>
+    <footer hidden>
       <button id="repeat" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3.5 10A8.5 8.5 0 1 1 5 17M3.5 4v6h6" /></svg
